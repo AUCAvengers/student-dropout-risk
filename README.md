@@ -107,4 +107,4 @@ Random rather than next-cohort validation; integer category codes treated as num
 
 ## AI use
 
-ChatGPT and Claude assisted with code organization, debugging, the decision section, and writing. The team verified the split, leakage decisions, metric, baselines, tuning, calibration, SHAP cases, slice analysis and decision assumptions.
+Claude assisted with code organization and debugging. The team verified the split, leakage decisions, metric, baselines, tuning, calibration, SHAP cases, slice analysis and decision assumptions.
