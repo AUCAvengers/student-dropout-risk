@@ -1,0 +1,7 @@
+ucimlrepo>=0.0.7
+shap==0.54.1
+scikit-learn==1.9.1
+pandas>=2.2
+numpy>=1.26
+matplotlib>=3.8
+jupyter

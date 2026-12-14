@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Should Advisors Call First? · ISOM 835</title>
+<meta name="description" content="Predicting university student dropout risk at the end of the first semester, and turning it into a ranked advising call list. AUC Avengers, ISOM 835, Suffolk University.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+  :root{
+    --bg:#F7F5F0; --bg2:#ECE8DF; --card:#FFFFFF; --ink:#14213D; --soft:#4A5568; --line:#D6D0C4;
+    --accent:#C4561F; --blue:#2F5D8C; --mute:#B8C2D0; --tag:#FCE3D3; --tagink:#7A3210;
+  }
+  [data-theme="dark"]{
+    --bg:#0F1A30; --bg2:#14213D; --card:#1B2A4A; --ink:#F2EFE8; --soft:#C3CCDA; --line:#2E3F63;
+    --accent:#F0A06E; --blue:#7FA8D6; --mute:#4A5A7A; --tag:#4A2A18; --tagink:#FFD2B5;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,Arial,sans-serif;transition:background .2s,color .2s}
+  h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;line-height:1.15;margin:0 0 .5em;letter-spacing:-.01em}
+  h1{font-size:clamp(34px,5.5vw,60px)}
+  h2{font-size:clamp(26px,3.2vw,36px)}
+  h3{font-size:20px}
+  p{margin:0 0 1em;color:var(--soft)}
+  b,strong{color:var(--ink)}
+  a{color:var(--blue)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:20px;height:58px}
+  nav .brand{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;margin-right:auto}
+  nav a{color:var(--soft);text-decoration:none;font-size:15px}
+  nav a:hover{color:var(--ink)}
+  #theme{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+  header{padding:72px 0 40px}
+  .eyebrow{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+  .lede{font-size:21px;max-width:760px}
+  .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+  .btn{display:inline-block;padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .team{font-size:15px;margin-top:20px}
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  section.alt{background:var(--bg2)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .stat .n{font-family:'Space Grotesk',Arial,sans-serif;font-size:36px;font-weight:700;line-height:1;color:var(--ink)}
+  .stat .n.hot{color:var(--accent)}
+  .stat p{font-size:14px;margin:10px 0 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+  .fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .fact .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);font-weight:600}
+  .fact .v{font-weight:600;color:var(--ink);margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0 20px;background:var(--card);border-radius:12px;overflow:hidden}
+  th{text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);padding:12px 14px;border-bottom:2px solid var(--ink)}
+  td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink)}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  tr.pick td{font-weight:600}
+  figure{margin:20px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  figcaption{font-size:14px;color:var(--soft);margin-top:10px}
+  svg text{fill:var(--ink);font-family:Inter,Arial,sans-serif}
+  svg .sub{fill:var(--soft)}
+  .note{border-left:4px solid var(--accent);background:var(--card);padding:14px 18px;border-radius:0 10px 10px 0;margin:18px 0}
+  .note p{margin:0}
+  .assume{background:var(--tag);color:var(--tagink);padding:1px 6px;border-radius:5px;font-weight:600}
+  ul.trust{list-style:none;padding:0;margin:20px 0;display:grid;gap:14px}
+  ul.trust li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;color:var(--soft)}
+  ul.trust li b{display:block;font-family:'Space Grotesk',Arial,sans-serif;font-size:18px;margin-bottom:4px}
+  footer{padding:40px 0 60px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+  @media (max-width:760px){
+    .stats{grid-template-columns:1fr 1fr}
+    .grid2,.facts{grid-template-columns:1fr}
+    nav a.hide{display:none}
+    table{font-size:13px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <span class="brand">ISOM 835 · Prediction Story</span>
+    <a class="hide" href="#question">Question</a>
+    <a class="hide" href="#data">Data</a>
+    <a class="hide" href="#model">Model</a>
+    <a class="hide" href="#decision">Decision</a>
+    <a class="hide" href="#trust">Trust</a>
+    <button id="theme" type="button" aria-label="Switch colour theme">Dark</button>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">University student retention · Fall 2026</div>
+    <h1>Who should advisors call first?</h1>
+    <p class="lede">At the end of a student’s first semester, we rank every student by dropout risk so a limited advising budget reaches the students most likely to leave. In our test cohort, 98 of the top 100 students really did drop out.</p>
+    <div class="btns">
+        <a class="btn primary" href="https://colab.research.google.com/github/AUCAvengers/student-dropout-risk/blob/main/AUC_Avengers_notebook.ipynb">Open the notebook</a>
+      <a class="btn" href="https://github.com/AUCAvengers/student-dropout-risk">GitHub repository</a>
+      <a class="btn" href="AUC_Avengers_memo.pdf">Decision memo (PDF)</a>
+    </div>
+    <p class="team">Team AUC Avengers: Elder Borges da Silva · Akshada Kamble · Sarah Rafiq</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Executive summary</div>
+    <h2>The answer, in four sentences</h2>
+    <p>Using information available at the end of semester one, our model separates future dropouts from future graduates far better than any simple rule: test PR-AUC 0.905 against 0.391 for guessing and 0.580 for “flag anyone who passed zero units.” Because a call costs little compared with a student kept, the limit is advisor time, so we recommend a ranked call list rather than a cut-off. Calling the top 100 students per 726 reaches 98 real dropouts, worth an estimated $132K under our stated assumptions, and a second block of 100 calls adds about $118K more. The model misses more young students (36% of dropouts aged 20 or under), so we pair the list with a guaranteed check-in for that group.</p>
+    <div class="stats">
+      <div class="stat"><div class="n">3,630</div><p>students with a known outcome (of 4,424)</p></div>
+      <div class="stat"><div class="n">0.905</div><p>test PR-AUC vs. 0.391 naive baseline</p></div>
+      <div class="stat"><div class="n">98/100</div><p>of the top-ranked students really dropped out</p></div>
+      <div class="stat"><div class="n hot">~$132K</div><p>est. net value per 726 students, under stated assumptions</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="question">
+  <div class="wrap">
+    <div class="eyebrow">Beat 1</div>
+    <h2>The question</h2>
+    <p>At the end of semester one, will this student drop out before graduating? Advisors can only reach so many students, so the useful output is not a yes/no label but an order: who gets the first call.</p>
+    <div class="facts">
+      <div class="fact"><div class="k">Unit</div><div class="v">One student</div></div>
+      <div class="fact"><div class="k">Target</div><div class="v">Dropout = 1, Graduate = 0</div></div>
+      <div class="fact"><div class="k">Horizon</div><div class="v">From end of semester 1 to final outcome</div></div>
+      <div class="fact"><div class="k">Decision owner</div><div class="v">Director of Student Success (retention office)</div></div>
+      <div class="fact"><div class="k">Today, without a model</div><div class="v">Advisors react to failing grades or self-referrals, one student at a time</div></div>
+      <div class="fact"><div class="k">Baseline to beat</div><div class="v">Majority guess (39% drop out) and a “zero units approved” rule</div></div>
+    </div>
+    <p>Students still listed as <i>Enrolled</i> (794) are left out because their final outcome is unknown.</p>
+  </div>
+</section>
+
+<section id="data" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Beat 2</div>
+    <h2>Honest data</h2>
+    <div class="grid2">
+      <div>
+        <h3>Source and size</h3>
+        <p>UCI Machine Learning Repository, <i>Predict Students’ Dropout and Academic Success</i>: 4,424 undergraduates from a Portuguese higher-education institution, with enrollment, demographic, socio-economic and first-year academic records. We keep the 3,630 with a known outcome; 39.1% dropped out.</p>
+        <h3>Cleaning</h3>
+        <p>No missing values to impute. We built the binary target, removed Enrolled students, and kept 27 of 36 predictors.</p>
+      </div>
+      <div>
+        <h3>Leakage check</h3>
+        <p>We dropped every column an advisor would not have at the end of semester one: the six <b>2nd-semester</b> curricular columns, plus <b>Debtor</b>, <b>Tuition fees up to date</b> and <b>Scholarship holder</b>, whose measurement dates we could not verify.</p>
+        <h3>Split before fitting</h3>
+        <p>A stratified 80/20 split (2,904 train / 726 test, random_state 835) came before any fitted step. All tuning used 5-fold stratified cross-validation inside the training set; the test set was opened once.</p>
+      </div>
+    </div>
+    <figure>
+      <svg viewBox="0 0 900 230" width="100%" role="img" aria-label="Dropout rate rises with age at enrollment: 25% for age 20 or younger, 44% for 21 to 25, 65% for 26 or older, in the test set">
+        <text x="0" y="22" font-size="15" font-weight="600">Dropout rate by age at enrollment (test set)</text>
+        <text x="0" y="72" font-size="14">20 or younger (405)</text>
+        <rect x="190" y="54" width="163" height="28" rx="4" fill="var(--mute)"/><text x="363" y="73" font-size="14" font-weight="600">25%</text>
+        <text x="0" y="122" font-size="14">21–25 (133)</text>
+        <rect x="190" y="104" width="289" height="28" rx="4" fill="var(--blue)"/><text x="489" y="123" font-size="14" font-weight="600">44%</text>
+        <text x="0" y="172" font-size="14">26 or older (188)</text>
+        <rect x="190" y="154" width="425" height="28" rx="4" fill="var(--accent)"/><text x="625" y="173" font-size="14" font-weight="600">65%</text>
+        <text x="190" y="215" font-size="13" class="sub">Overall: 39%</text>
+      </svg>
+      <figcaption>Older students drop out far more often, yet (Beat 5) the model is weakest on the youngest group, where dropout is rarer and quieter.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="model">
+  <div class="wrap">
+    <div class="eyebrow">Beat 3</div>
+    <h2>A validated model</h2>
+    <p><b>Pipeline.</b> scikit-learn <code>HistGradientBoostingClassifier</code> with early stopping, tuned with <code>RandomizedSearchCV</code> (20 settings × 5 folds) on learning rate, tree size and minimum leaf size. Chosen: learning_rate 0.05, max_leaf_nodes 63, min_samples_leaf 80. Logistic regression from Milestone 2 is the second model family.</p>
+    <p><b>Metric.</b> PR-AUC (average precision), because the advisor’s job is to find real dropouts near the top of a list.</p>
+    <table>
+      <tr><th>Model</th><th class="n">CV PR-AUC (± sd)</th><th class="n">Test PR-AUC</th><th class="n">Recall @0.5</th><th class="n">Brier</th></tr>
+      <tr><td>Naive baseline (everyone at 39%)</td><td class="n">—</td><td class="n">0.391</td><td class="n">—</td><td class="n">0.238</td></tr>
+      <tr><td>Rule: zero 1st-semester units approved</td><td class="n">—</td><td class="n">0.580</td><td class="n">0.391</td><td class="n">—</td></tr>
+      <tr><td>Logistic regression</td><td class="n">0.906 ± 0.022</td><td class="n">0.915</td><td class="n">0.778</td><td class="n">0.094</td></tr>
+      <tr class="pick"><td>Tuned gradient boosting (final)</td><td class="n">0.911 ± 0.014</td><td class="n">0.905</td><td class="n">0.778</td><td class="n">0.100</td></tr>
+    </table>
+    <div class="note"><p><b>Honest read:</b> both models beat the baselines by a wide margin, but tuning gained only 0.006 in cross-validation, inside the fold-to-fold spread, and logistic regression scored 0.010 higher on test. We treat them as a tie, and keep tuned boosting because it was chosen before the test set was opened; switching after seeing the test score would be choosing on the test set.</p></div>
+    <figure>
+      <svg viewBox="0 0 900 250" width="100%" role="img" aria-label="Test PR-AUC: naive 0.391, zero-units rule 0.580, logistic regression 0.915, tuned gradient boosting 0.905">
+        <text x="0" y="22" font-size="15" font-weight="600">Test PR-AUC, 726 held-out students</text>
+        <text x="0" y="68" font-size="14">Naive baseline</text><rect x="230" y="50" width="219" height="28" rx="4" fill="var(--mute)"/><text x="459" y="69" font-size="14" font-weight="600">0.391</text>
+        <text x="0" y="118" font-size="14">Zero-units rule</text><rect x="230" y="100" width="325" height="28" rx="4" fill="var(--mute)"/><text x="565" y="119" font-size="14" font-weight="600">0.580</text>
+        <text x="0" y="168" font-size="14">Logistic regression</text><rect x="230" y="150" width="512" height="28" rx="4" fill="var(--blue)"/><text x="752" y="169" font-size="14" font-weight="600">0.915</text>
+        <text x="0" y="218" font-size="14">Tuned gradient boosting</text><rect x="230" y="200" width="507" height="28" rx="4" fill="var(--accent)"/><text x="747" y="219" font-size="14" font-weight="600">0.905</text>
+      </svg>
+      <figcaption>Ranking quality on students the model never saw. Higher is better; 1.0 would put every dropout above every graduate.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="decision" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Beat 4</div>
+    <h2>The decision, with a number</h2>
+    <p><b>Recommendation to the Director of Student Success:</b> each term, advisors call students in model-risk order: the <b>top 100 per 726 students</b> with today’s capacity, a <b>second block of 100</b> if it can be funded, and a guaranteed check-in for every student aged 20 or under.</p>
+    <div class="grid2">
+      <div>
+        <table>
+          <tr><th>Assumption</th><th class="n">Value</th></tr>
+          <tr><td>Cost of one outreach (advisor time + tutoring)</td><td class="n"><span class="assume">$150</span></td></tr>
+          <tr><td>Net tuition kept if a dropout is retained</td><td class="n"><span class="assume">$7,500</span></td></tr>
+          <tr><td>Share of reached dropouts who stay</td><td class="n"><span class="assume">20%</span></td></tr>
+          <tr><td>Advisor capacity per 726 students</td><td class="n"><span class="assume">100 calls</span></td></tr>
+          <tr><td>Value of reaching one real dropout</td><td class="n">$1,500</td></tr>
+          <tr><td>Break-even risk = 150 ÷ (150 + 1,500)</td><td class="n">≈ 9%</td></tr>
+        </table>
+        <p style="font-size:14px">Highlighted values are assumptions, not measurements. Hit rates below are measured on the 726 test students.</p>
+      </div>
+      <div>
+        <h3>Why a list, not a cut-off</h3>
+        <p>A call pays for itself for any student above 9% risk, and two-thirds of students clear that bar. Advisor time, not the threshold, is the binding limit, so the right tool is a ranked list worked from the top down.</p>
+        <h3>How sensitive is it?</h3>
+        <p>If only 10% of reached dropouts stay, the top 100 is still worth about <b>$58,500</b>; at $300 per call, about <b>$117,000</b>. It loses money only if fewer than <b>2%</b> stay.</p>
+      </div>
+    </div>
+    <table>
+      <tr><th>Policy (726 test students)</th><th class="n">Calls</th><th class="n">Dropouts reached</th><th class="n">Hit rate</th><th class="n">Net value</th></tr>
+      <tr><td>Random 100 students</td><td class="n">100</td><td class="n">39</td><td class="n">39%</td><td class="n">$43,700</td></tr>
+      <tr class="pick"><td>Model: top 100 (current capacity)</td><td class="n">100</td><td class="n">98</td><td class="n">98%</td><td class="n">$132,000</td></tr>
+      <tr><td>Rule: everyone with 0 units approved</td><td class="n">127</td><td class="n">111</td><td class="n">87%</td><td class="n">$147,450</td></tr>
+      <tr><td>Model: top 127 (same effort as the rule)</td><td class="n">127</td><td class="n">124</td><td class="n">98%</td><td class="n">$166,950</td></tr>
+      <tr><td>Model: top 200</td><td class="n">200</td><td class="n">187</td><td class="n">94%</td><td class="n">$250,500</td></tr>
+      <tr><td>Model: everyone above 9% risk</td><td class="n">466</td><td class="n">268</td><td class="n">58%</td><td class="n">$332,100</td></tr>
+    </table>
+    <figure>
+      <img src="visualizations/08_value_vs_students_called.png" alt="Net value rises steeply for the first 200 calls in model-risk order, flattens after about 300, and peaks near the 9% break-even point; calling at random rises slowly in a straight line" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <figcaption>Net value as advisors work down the list, versus calling at random. Gains flatten after about 300 calls and stop at the 9% break-even point.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="trust">
+  <div class="wrap">
+    <div class="eyebrow">Beat 5</div>
+    <h2>The trust story</h2>
+    <ul class="trust">
+      <li><b>Why does it say that? (SHAP)</b>Student #218 was scored at 99.9%: starting from the average 37%, <i>zero units approved</i> added 38 points, a zero first-semester grade added 9, and age 32 at enrollment added 7. The student dropped out. Student #334 sat at exactly 50%: zero units approved pushed risk up 54 points, but zero units <i>enrolled</i> pulled it down 30, because a student who took no courses has not failed any. That student graduated, so a mid-range score calls for a conversation, not a label. SHAP shows what the model learned, not what causes dropout.</li>
+      <li><b>How sure is it? (calibration)</b>Test Brier score 0.100 vs. 0.238 for the naive guess, and the calibration curve tracks the diagonal. Sigmoid calibration did not improve cross-validated Brier (0.1009 vs. 0.1008), so we kept raw probabilities: a 70% score means roughly 7 in 10 such students drop out.</li>
+      <li><b>Where does it fail? (sliced errors, 50% cut-off)</b>It misses 22% of dropouts overall but <b>36% of dropouts aged 20 or under</b>, against 17% for ages 21–25 and 13% for 26+. It also misses 28% of female dropouts vs. 15% of male. Slices are small, so these gaps carry wide uncertainty.</li>
+      <li><b>What happens if you remove a feature?</b>Dropping <i>units approved</i>, the strongest single signal, lowers cross-validated PR-AUC from 0.911 to 0.867; dropping all six first-semester columns drops it to 0.689. Dropping gender, nationality and international status moves it only to 0.906, though that alone does not prove fairness, since other columns can act as proxies.</li>
+      <li><b>After launch</b>Each term, track the hit rate of the call list, missed dropouts by age band and gender, and drift in units approved, grades and age mix. Retrain when a new cohort’s outcomes arrive. A human reviews every call, and the score is never used to deny aid or admission.</li>
+    </ul>
+    <div class="note"><p><b>Model card.</b> <b>Intended use:</b> prioritizing supportive outreach, never punitive decisions. <b>Training data:</b> 2,904 students, 27 first-semester predictors. <b>Metrics:</b> test PR-AUC 0.905, recall 0.78 and precision 0.86 at 0.5, Brier 0.100, error rates by age, attendance and gender. <b>Failure modes:</b> young students under-flagged; integer-coded categories read as numbers; random rather than next-cohort split; some predictor timing unverified; Enrolled students excluded. <b>Owner:</b> Director of Student Success, with the project team as builders. <b>Review:</b> end of every term.</p></div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Acknowledgments</div>
+    <h2>Tools, data, and AI assistance</h2>
+    <p><b>Data:</b> Martins, M. V., Tolledo, D., Machado, J., Baptista, L. M. T. &amp; Realinho, V. (2021), <i>Predict Students’ Dropout and Academic Success</i>, UCI Machine Learning Repository, CC BY 4.0. <b>Libraries:</b> Python, pandas, scikit-learn, SHAP, matplotlib, ucimlrepo, on Google Colab.</p>
+    <p><b>AI assistance:</b> ChatGPT and Claude helped with code organization, debugging, the decision section, review against the assignment and wording. The team verified the split, leakage decisions, metric, baselines, tuning, calibration decision, SHAP cases and slice analysis ourselves.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Built for ISOM 835: Predictive Analytics &amp; Machine Learning · Suffolk University · Elder Borges da Silva, Akshada Kamble, Sarah Rafiq</div>
+</footer>
+
+<script>
+  (function(){
+    var btn=document.getElementById('theme'), root=document.documentElement;
+    function set(t){ root.setAttribute('data-theme',t); btn.textContent = t==='dark' ? 'Light' : 'Dark'; try{localStorage.setItem('theme',t);}catch(e){} }
+    var saved=null; try{saved=localStorage.getItem('theme');}catch(e){}
+    set(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    btn.addEventListener('click',function(){ set(root.getAttribute('data-theme')==='dark' ? 'light' : 'dark'); });
+  })();
+</script>
+</body>
+</html>
